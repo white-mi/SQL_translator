@@ -24,6 +24,8 @@
 | Капнутый тест исследователя на настоящей Haiku 5.5 | сам завершил поиск: 2 кандидата за $0.076, ~$0.04 на кандидата | [researcher/capped-test-2026-11-20.json](researcher/capped-test-2026-11-20.json) |
 | Кампания `sqltr-c1` (интерим 20.11) | 15/50 предложений, train 0.064 → **0.706**, AUC/50 0.141 | [campaign/sqltr-c1-interim-2026-11-20.json](campaign/sqltr-c1-interim-2026-11-20.json) |
 | **Кампания `sqltr-c1` — итог** | 30/50, train/public/private **1.000** (победитель cand-30), AUC/50 0.413, $1.43 | [campaign/sqltr-c1-final-2026-11-20.json](campaign/sqltr-c1-final-2026-11-20.json) |
+| Замер сложности композиционного мира (оператор, 750 семей) | чемпион c1 0.931 (gp2trino 1.0), baseline 0.047 | [campaign/v2-difficulty-probe-2026-11-21.json](campaign/v2-difficulty-probe-2026-11-21.json) |
+| **Кампания `sqltr-c3` (слепая) — итог** | 30/30, private **0.740** против 0.065, holdout **0.917**, AUC/30 0.519, $1.25 | [campaign/sqltr-c3-final-2026-11-22.json](campaign/sqltr-c3-final-2026-11-22.json) |
 | Baseline на private (оператор) | 0.060 - распределение разделов одно | там же |
 | Победители на holdout (оператор) | 0.750 у всех троих; 6 провалов - необученные конструкции, 0 семантических | там же |
 
