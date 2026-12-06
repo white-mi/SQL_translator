@@ -1,0 +1,11 @@
+{
+  "task": "02",
+  "source_engine": "trino",
+  "target_engine": "postgres",
+  "table": "report_tr",
+  "rows_source": 4,
+  "rows_target": 4,
+  "equal": true,
+  "diff_sample": [],
+  "translated_from": "out/02_trino_report_gp.sql"
+}

@@ -25,3 +25,8 @@ data/holdout/
 
 # personal Claude Code instructions (handoff notes, local context)
 CLAUDE.local.md
+
+# harness run artifacts: agent transcripts and translated outputs are reproducible from
+# the committed tasks/inputs and the JSON reports in results/harness/
+skill/harness/out/
+skill/harness/logs_agent*.log

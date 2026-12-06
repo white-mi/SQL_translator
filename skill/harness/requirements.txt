@@ -1,0 +1,10 @@
+# Harness deps (B-8.2): the open-source agent framework plus engine drivers for the checks.
+# The last line is the skill's own pinned dependency (skill/requirements.txt): installing the
+# skill into the harness is exactly `pip install -r ../requirements.txt`.
+smolagents[litellm]==1.26.0
+psycopg[binary]==3.3.9
+trino==0.340.0
+sqlglot==30.27.0
+
+# YAML parsing for the field-case notebook parser (data files stay outside git)
+pyyaml==6.0.3

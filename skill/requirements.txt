@@ -1,0 +1,4 @@
+# The solver's only dependency, pinned to the version frozen in the arena runner image
+# (sqltr-runner:1, ADR 0008). Any 30.x close to 30.27.0 behaves the same for these rules;
+# the pin keeps the skill reproducible against upstream SQLGlot drift.
+sqlglot==30.27.0
