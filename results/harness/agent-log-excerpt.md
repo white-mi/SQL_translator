@@ -54,3 +54,8 @@ content = f.read()' due to: InterpreterError: Forbidden function evaluation:
 preceding code
 ```
 
+
+## Task 03 (real-world corpus script, window analytics)
+
+```
+```

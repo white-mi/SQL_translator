@@ -1,0 +1,19 @@
+{
+  "task": "03",
+  "source": "corpus window script (public GitHub)",
+  "pipeline": "deepseek agent (smolagents) -> skill CLI -> both engines",
+  "pg_selects": 8,
+  "compared": 6,
+  "equal": 6,
+  "pg_error_kinds": [
+    "UndefinedColumn"
+  ],
+  "trino_error_kinds": [
+    "TrinoUserError",
+    "TrinoUserError"
+  ],
+  "source_engine": "greenplum (public corpus)",
+  "target_engine": "trino",
+  "rows_source": 6,
+  "table": "window script, 8 SELECTs"
+}
