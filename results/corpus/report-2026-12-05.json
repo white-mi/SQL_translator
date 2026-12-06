@@ -1,0 +1,393 @@
+[
+  {
+    "script": "clickbench__deepgreen_create.sql",
+    "pg_errors": [
+      "SyntaxError",
+      "SyntaxError"
+    ],
+    "pg_selects": 0,
+    "pg_tables": [
+      "daily_sales",
+      "documents",
+      "employee_salaries",
+      "employees",
+      "hits",
+      "user_events"
+    ],
+    "solvers": {
+      "baseline": {
+        "selects_done": 0,
+        "selects_compared": 0,
+        "selects_equal": 0,
+        "trino_errors": [
+          "TrinoUserError",
+          "TrinoUserError",
+          "TrinoUserError",
+          "TrinoUserError"
+        ],
+        "tables": [
+          "daily_sales",
+          "documents",
+          "employee_salaries",
+          "employees",
+          "user_events"
+        ],
+        "tables_match": false
+      },
+      "c1_best": {
+        "selects_done": 0,
+        "selects_compared": 0,
+        "selects_equal": 0,
+        "trino_errors": [
+          "TrinoUserError",
+          "TrinoUserError",
+          "TrinoUserError"
+        ],
+        "tables": [
+          "daily_sales",
+          "documents",
+          "employee_salaries",
+          "employees",
+          "hits",
+          "user_events"
+        ],
+        "tables_match": true
+      },
+      "c3_best": {
+        "selects_done": 0,
+        "selects_compared": 0,
+        "selects_equal": 0,
+        "trino_errors": [
+          "TrinoUserError",
+          "TrinoUserError",
+          "TrinoUserError"
+        ],
+        "tables": [
+          "daily_sales",
+          "documents",
+          "employee_salaries",
+          "employees",
+          "hits",
+          "user_events"
+        ],
+        "tables_match": true
+      }
+    }
+  },
+  {
+    "script": "gptext__bigram_processing.sql",
+    "pg_errors": [
+      "SyntaxError",
+      "ProgrammingError",
+      "InvalidSchemaName",
+      "UndefinedTable",
+      "ProgrammingError",
+      "UndefinedTable",
+      "UndefinedTable",
+      "ProgrammingError",
+      "UndefinedTable",
+      "ProgrammingError",
+      "UndefinedTable",
+      "UndefinedTable",
+      "UndefinedTable",
+      "UndefinedTable"
+    ],
+    "pg_selects": 8,
+    "pg_tables": [
+      "daily_sales",
+      "dictionary_bigrams",
+      "document_bigrams",
+      "documents",
+      "employee_salaries",
+      "employees",
+      "lexicon_bigrams",
+      "user_events"
+    ],
+    "solvers": {
+      "baseline": {
+        "selects_done": 0,
+        "selects_compared": 0,
+        "selects_equal": 0,
+        "trino_errors": [
+          "TrinoUserError",
+          "TrinoUserError",
+          "TrinoUserError",
+          "TrinoUserError",
+          "TrinoUserError",
+          "TrinoUserError"
+        ],
+        "tables": [
+          "daily_sales",
+          "documents",
+          "employee_salaries",
+          "employees",
+          "user_events"
+        ],
+        "tables_match": false
+      },
+      "c1_best": {
+        "selects_done": 2,
+        "selects_compared": 1,
+        "selects_equal": 1,
+        "trino_errors": [
+          "TrinoUserError",
+          "TrinoUserError",
+          "TrinoUserError",
+          "TrinoUserError",
+          "TrinoUserError",
+          "TrinoUserError"
+        ],
+        "tables": [
+          "daily_sales",
+          "dictionary_bigrams",
+          "document_bigrams",
+          "documents",
+          "employee_salaries",
+          "employees",
+          "lexicon_bigrams",
+          "user_events"
+        ],
+        "tables_match": true
+      },
+      "c3_best": {
+        "selects_done": 2,
+        "selects_compared": 1,
+        "selects_equal": 1,
+        "trino_errors": [
+          "TrinoUserError",
+          "TrinoUserError",
+          "TrinoUserError",
+          "TrinoUserError",
+          "TrinoUserError",
+          "TrinoUserError"
+        ],
+        "tables": [
+          "daily_sales",
+          "dictionary_bigrams",
+          "document_bigrams",
+          "documents",
+          "employee_salaries",
+          "employees",
+          "lexicon_bigrams",
+          "user_events"
+        ],
+        "tables_match": true
+      }
+    }
+  },
+  {
+    "script": "outsourcer__05_create_queue.sql",
+    "pg_errors": [
+      "SyntaxError",
+      "UndefinedTable"
+    ],
+    "pg_selects": 0,
+    "pg_tables": [
+      "daily_sales",
+      "documents",
+      "employee_salaries",
+      "employees",
+      "user_events"
+    ],
+    "solvers": {
+      "baseline": {
+        "selects_done": 0,
+        "selects_compared": 0,
+        "selects_equal": 0,
+        "trino_errors": [
+          "TrinoUserError",
+          "TrinoUserError"
+        ],
+        "tables": [
+          "daily_sales",
+          "documents",
+          "employee_salaries",
+          "employees",
+          "user_events"
+        ],
+        "tables_match": true
+      },
+      "c1_best": {
+        "selects_done": 0,
+        "selects_compared": 0,
+        "selects_equal": 0,
+        "trino_errors": [
+          "TrinoUserError",
+          "TrinoUserError"
+        ],
+        "tables": [
+          "daily_sales",
+          "documents",
+          "employee_salaries",
+          "employees",
+          "user_events"
+        ],
+        "tables_match": true
+      },
+      "c3_best": {
+        "selects_done": 0,
+        "selects_compared": 0,
+        "selects_equal": 0,
+        "trino_errors": [
+          "TrinoUserError",
+          "TrinoUserError"
+        ],
+        "tables": [
+          "daily_sales",
+          "documents",
+          "employee_salaries",
+          "employees",
+          "user_events"
+        ],
+        "tables_match": true
+      }
+    }
+  },
+  {
+    "script": "wenshao__arraymap__greenplum.sql",
+    "pg_errors": [],
+    "pg_selects": 11,
+    "pg_tables": [
+      "customers",
+      "daily_sales",
+      "documents",
+      "employee_salaries",
+      "employees",
+      "events",
+      "user_events",
+      "users"
+    ],
+    "solvers": {
+      "baseline": {
+        "selects_done": 1,
+        "selects_compared": 1,
+        "selects_equal": 1,
+        "trino_errors": [
+          "TrinoUserError",
+          "TrinoUserError",
+          "TrinoUserError",
+          "TrinoUserError",
+          "TrinoUserError",
+          "TrinoUserError"
+        ],
+        "tables": [
+          "daily_sales",
+          "documents",
+          "employee_salaries",
+          "employees",
+          "user_events"
+        ],
+        "tables_match": false
+      },
+      "c1_best": {
+        "selects_done": 1,
+        "selects_compared": 1,
+        "selects_equal": 1,
+        "trino_errors": [
+          "TrinoUserError",
+          "TrinoUserError",
+          "TrinoUserError",
+          "TrinoUserError",
+          "TrinoUserError",
+          "TrinoUserError"
+        ],
+        "tables": [
+          "daily_sales",
+          "documents",
+          "employee_salaries",
+          "employees",
+          "user_events"
+        ],
+        "tables_match": false
+      },
+      "c3_best": {
+        "selects_done": 1,
+        "selects_compared": 1,
+        "selects_equal": 1,
+        "trino_errors": [
+          "TrinoUserError",
+          "TrinoUserError",
+          "TrinoUserError",
+          "TrinoUserError",
+          "TrinoUserError",
+          "TrinoUserError"
+        ],
+        "tables": [
+          "daily_sales",
+          "documents",
+          "employee_salaries",
+          "employees",
+          "user_events"
+        ],
+        "tables_match": false
+      }
+    }
+  },
+  {
+    "script": "wenshao__sql-dialects__window__greenplum.sql",
+    "pg_errors": [
+      "UndefinedColumn"
+    ],
+    "pg_selects": 8,
+    "pg_tables": [
+      "daily_sales",
+      "documents",
+      "employee_salaries",
+      "employees",
+      "user_events"
+    ],
+    "solvers": {
+      "baseline": {
+        "selects_done": 6,
+        "selects_compared": 6,
+        "selects_equal": 5,
+        "trino_errors": [
+          "TrinoUserError",
+          "TrinoUserError"
+        ],
+        "tables": [
+          "daily_sales",
+          "documents",
+          "employee_salaries",
+          "employees",
+          "user_events"
+        ],
+        "tables_match": true
+      },
+      "c1_best": {
+        "selects_done": 6,
+        "selects_compared": 6,
+        "selects_equal": 6,
+        "trino_errors": [
+          "TrinoUserError",
+          "TrinoUserError"
+        ],
+        "tables": [
+          "daily_sales",
+          "documents",
+          "employee_salaries",
+          "employees",
+          "user_events"
+        ],
+        "tables_match": true
+      },
+      "c3_best": {
+        "selects_done": 6,
+        "selects_compared": 6,
+        "selects_equal": 6,
+        "trino_errors": [
+          "TrinoUserError",
+          "TrinoUserError"
+        ],
+        "tables": [
+          "daily_sales",
+          "documents",
+          "employee_salaries",
+          "employees",
+          "user_events"
+        ],
+        "tables_match": true
+      }
+    }
+  }
+]

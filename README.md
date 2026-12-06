@@ -25,9 +25,10 @@ Train-цифры получены на VM 8.11 (2 vCPU, 8 ГБ RAM) исполн
   `translate.py`, зависимость закреплена (`sqlglot==30.27.0`). Подключён к open-source харнесу
   (smolagents): агент на NL-задаче сам вызывает навык, перевод программно проверяется на
   движках — обе задачи дают равные таблицы ([results/harness/](results/harness/)).
-- **Полевой кейс**: реальный прод-скрипт (15 шагов) против ручного переноса того же автора —
-  [results/field/summary.md](results/field/summary.md): безопасные классы закрыты идентично,
-  главный пробел — дата-арифметика над колонками (кандидат в правила и PR в SQLGlot).
+- **Внешний корпус**: пять реальных Greenplum-скриптов с GitHub (оконки, NLP, массивы, DDL),
+  проверены на обоих движках против baseline — [results/corpus/summary.md](results/corpus/summary.md):
+  чемпионы c1/c3 дают точные результаты без семантических ошибок, baseline ошибается
+  в ROUND на bare DECIMAL; непокрытые классы — план доработок.
 - **Материалы защиты**: презентация ЧП3 — [docs/chp3-presentation.html](docs/chp3-presentation.html)
   (генератор [make_chp3_presentation.py](docs/make_chp3_presentation.py), все цифры из JSON-артефактов).
 - Осталось по плану: PR в SQLGlot (после защиты).
