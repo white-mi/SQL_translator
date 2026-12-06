@@ -1,121 +1,150 @@
-# SQLTR: перевод SQL-скриптов между диалектами, навык, выращенный на арене
+# SQLTR: SQL dialect translator grown on an evolution arena
 
-Задание B курса Agentic LLM Systems (ИТМО × DeepPavlov, осень 2026). Тема: своя, согласована.
+Assignment B of the Agentic LLM Systems course (ITMO × DeepPavlov, fall 2026). Own topic, approved.
 
-Решатель переводит многошаговый SQL-скрипт между диалектами PostgreSQL/Greenplum и Trino на Iceberg, в обе стороны. Перевод засчитывается, если на целевом движке он дает те же выходные таблицы, что исходный скрипт на исходном движке, на каждом из четырех состояний данных. Метрика программная, без LLM. Решение выращивается эволюцией на арене DeepPavlov поверх baseline на SQLGlot.
+The solver translates multi-statement SQL scripts between PostgreSQL/Greenplum and Trino
+on Iceberg, in both directions. A translation counts only if, executed on the target engine,
+it produces the same output tables as the source script on the source engine across four
+data states. The metric is fully programmatic, no LLM in judging. The solution was grown
+by evolution on the DeepPavlov arena on top of a SQLGlot baseline.
 
-## Итог в одной таблице
+## The result in one table
 
-Кампания `sqltr-c1` завершена 20.11 (30 из 50 предложений, ранний стоп оператора на плато 1.0; финализация и private - арена; итоговый артефакт - [results/campaign/sqltr-c1-final-2026-11-20.json](results/campaign/sqltr-c1-final-2026-11-20.json), разбор - [docs/evolution.md](docs/evolution.md)).
+Main campaign `sqltr-c1`, finished Nov 20 (30 of 50 proposals, operator early stop at the
+1.0 plateau; finalization and private by the arena; artifact —
+[results/campaign/sqltr-c1-final-2026-11-20.json](results/campaign/sqltr-c1-final-2026-11-20.json),
+analysis — [docs/evolution.md](docs/evolution.md)).
 
-| Кандидат | Train (500) | Public (200) | **Private (200)** | Holdout (24) |
+| Candidate | Train (500) | Public | **Private (200)** | Holdout (24) |
 |---|---|---|---|---|
 | Baseline (SQLGlot) | 0.064 | - | 0.060 | 0.042 (1/24) |
-| **cand-30 (победитель)** | 1.000 | 1.000 | **1.000** | **0.750** (18/24) |
+| **cand-30 (winner)** | 1.000 | 1.000 | **1.000** | **0.750** (18/24) |
 | cand-29 | 0.968 | 0.985 | 0.965 | 0.750 |
 | cand-27 | 0.946 | 0.975 | 0.955 | 0.750 |
 
-Заголовок: **private 0.060 → 1.000 (×16.7) за $1.43 работы исследователя** (Haiku 5.5 Medium, ~$0.05 на кандидата); holdout - 12 рукописных пар вне генератора - **×18, без единой семантической ошибки**: все исполненные скрипты дали верные таблицы, 6 остаточных провалов - необученные конструкции. Ничья cand-27/cand-28 на private (0.955) решена временем решателя (121.0 с против 126.9 с) - штатный тай-брейк арены.
+Headline: **private 0.060 → 1.000 (×16.7) for $1.43 of researcher work** (Claude Haiku 5.5
+Medium, ~$0.05 per candidate). Holdout — 12 hand-written pairs outside the generator —
+**×18 with zero semantic errors**: every executed script produced correct tables, the 6
+remaining failures are untrained constructs. The cand-27/cand-28 tie on private (0.955)
+was resolved by solver time (121.0 s vs 126.9 s) — the arena's regular tie-break.
 
-Train-цифры получены на VM 8.11 (2 vCPU, 8 ГБ RAM) исполнением на настоящих PostgreSQL и Trino: [сводка](results/baseline/train/summary.json), [материалы стенда](results/stand/). Self-check: все 250 пар train и все 12 пар holdout дают равные результаты на двух движках. На holdout baseline решает gp2trino 1 из 12, trino2gp 0 из 12 ([сводка](results/baseline/holdout/summary.json)). Все замеры с пояснениями - в [results/README.md](results/README.md).
+Train figures were measured on a VM (Nov 8, 2 vCPU / 8 GB) by execution on real PostgreSQL
+and Trino: [summary](results/baseline/train/summary.json), [stand materials](results/stand/).
+Self-check: all 250 train pairs and all 12 holdout pairs give equal results on both engines.
+On holdout the baseline solves 1 of 12 gp2trino and 0 of 12 trino2gp
+([summary](results/baseline/holdout/summary.json)). All measurements with explanations —
+in [results/README.md](results/README.md).
 
-## Статус на 05.12 (перед ЧП3): навык B-8 закрыт
+## Bonus campaign c3: compositional world + blind feedback (Nov 21–22)
 
-- **Навык B-8 упакован и проверен** ([skill/](skill/)): вербатим-снимок чемпиона cand-30 + CLI
-  `translate.py`, зависимость закреплена (`sqlglot==30.27.0`). Подключён к open-source харнесу
-  (smolagents): агент на NL-задаче сам вызывает навык, перевод программно проверяется на
-  движках — обе задачи дают равные таблицы ([results/harness/](results/harness/)).
-- **Внешний корпус**: пять реальных Greenplum-скриптов с GitHub (оконки, NLP, массивы, DDL),
-  проверены на обоих движках против baseline — [results/corpus/summary.md](results/corpus/summary.md):
-  чемпионы c1/c3 дают точные результаты без семантических ошибок, baseline ошибается
-  в ROUND на bare DECIMAL; непокрытые классы — план доработок.
-- **Материалы защиты**: презентация ЧП3 — [docs/chp3-presentation.html](docs/chp3-presentation.html)
-  (генератор [make_chp3_presentation.py](docs/make_chp3_presentation.py), все цифры из JSON-артефактов).
-- Осталось по плану: PR в SQLGlot (после защиты).
+A harder curriculum on two axes at once ([ADR 0010](docs/adr/0010-campaign-v2-compositional.md),
+[ADR 0011](docs/adr/0011-campaign-c3-blind.md)): the generator composes two scenarios into
+one script, and the metric hides the failure class — a failing example reports only the
+score. Result — [sqltr-c3-final-2026-11-22.json](results/campaign/sqltr-c3-final-2026-11-22.json).
 
-## Статус на 22.11 (после ЧП2 и бонусной кампании c3)
-
-- **Кампания `sqltr-c1` завершена**: полный цикл арены пройден - поиск (30 предложений, train 1.0), ранний стоп оператора с двойным свидетельством (журнал + `search-control/stop.json`), финализация K=5, public, одноразовая private-оценка, выбор N=3.
-- **Маршрут модели проверен по нарастающей:** репетиция с фальшивым провайдером 22/22 → [`real_check.py`](results/researcher/real-check-2026-11-20.json) 8/8 → [капнутый тест](results/researcher/capped-test-2026-11-20.json) → кампания за $1.43.
-- **Дальше (к ЧП3):** упаковка навыка (B-8), материалы защиты (B-9), PR найденных отображений в SQLGlot. Бонус B-5.3 закрыт кампанией c3 (ниже). Таблица запусков - [docs/arena.md](docs/arena.md#запуски), тезисы ЧП2 - [docs/chp2-2026-11-20.md](docs/chp2-2026-11-20.md).
-
-## Бонусная кампания c3: композиционный мир + слепая обратная связь (21–22.11)
-
-Усложнение по двум осям сразу ([ADR 0010](docs/adr/0010-campaign-v2-compositional.md), [ADR 0011](docs/adr/0011-campaign-c3-blind.md)): генератор собирает композиционные семьи (два сценария и связка в одном скрипте), метрика скрывает класс ошибки - провал отдаёт только счёт. Результат - [campaign/sqltr-c3-final-2026-11-22.json](results/campaign/sqltr-c3-final-2026-11-22.json).
-
-| | c1 (лёгкий мир, ярлыки) | **c3 (композиция, слепо)** |
+| | c1 (easy world, labeled errors) | **c3 (compositional, blind)** |
 |---|---|---|
-| Лимит использован | 30/50 | 30/30 |
+| Limit used | 30/50 | 30/30 |
 | Train best | 1.000 | 0.800 |
 | Private | 1.000 (baseline 0.060) | **0.740** (baseline 0.065) |
-| **Holdout (вне генератора)** | 0.750 | **0.917** (trino2gp 1.000) |
-| Стоимость исследователя | $1.43 | $1.25 |
+| **Holdout (outside the generator)** | 0.750 | **0.917** (trino2gp 1.000) |
+| Researcher cost | $1.43 | $1.25 |
 
-Две находки: (1) слепая обратная связь стоит регрессов и холостых слотов (0.49 → 0.32 на `split-array`, плоские серии гипотез) - внутри распределения эволюция замедлилась; (2) **жёсткий учебник научил переносу лучше** - на 12 рукописных парах вне генератора победитель c3 обошёл чемпиона c1 (0.917 против 0.750) без единой семантической ошибки. Обоснование слепой оси - операторский замер сложности на 750 свежих семьях ([probe](results/campaign/v2-difficulty-probe-2026-11-21.json)): чемпион c1 переносится в композиционный мир на 0.931 (gp2trino 1.0 - подгонки нет), то есть с полноценной диагностикой ошибок мир остался бы чек-листом.
+Two findings: (1) blind feedback costs regressions and idle slots (0.49 → 0.32 on
+`split-array`, flat hypothesis runs) — inside the distribution the evolution slowed down;
+(2) **the harder textbook taught transfer better** — on the 12 hand-written pairs the c3
+winner beat the c1 champion (0.917 vs 0.750) with zero semantic errors. The difficulty
+probe on 750 fresh families
+([report](results/campaign/v2-difficulty-probe-2026-11-21.json)) justifies the blind axis:
+the c1 champion transfers into the compositional world at 0.931 (gp2trino 1.0 — no
+overfitting), i.e. with full error diagnostics the world would have stayed a checklist.
 
-Проба подхода вне кампании описана в [docs/poc.md](docs/poc.md).
+## Status (Dec 5, 2026, before checkpoint 3) — assignment B complete
 
-## Как устроено
+- **Skill B-8 packaged and proven** ([skill/](skill/)): a verbatim snapshot of the cand-30
+  champion + human CLI (`translate.py`), the single dependency pinned (`sqlglot==30.27.0`).
+  Plugged into an open-source harness (smolagents): on a natural-language task the agent
+  itself calls the skill tool, and the translation is verified programmatically on both
+  engines — all three NL-tasks give equal tables ([results/harness/](results/harness/)),
+  including a real-world corpus script translated by a deepseek agent (6/6 compared
+  SELECTs equal).
+- **External corpus**: five real Greenplum scripts from public GitHub repos (window
+  analytics, NLP bigrams, arrays/JSONB, DDL) run on both engines against the baseline —
+  [results/corpus/summary.md](results/corpus/summary.md): the champions are exact with
+  zero semantic errors, the baseline fails semantically on ROUND over bare DECIMAL
+  (`121` instead of `120.5`); the uncovered classes are the roadmap.
+- **Defense materials**: checkpoint-3 deck —
+  [docs/chp3-presentation.html](docs/chp3-presentation.html) (generator:
+  [make_chp3_presentation.py](docs/make_chp3_presentation.py), every figure comes from the
+  JSON artifacts). Checkpoint-2 notes — [docs/chp2-2026-11-20.md](docs/chp2-2026-11-20.md).
+- Five upstream issues filed against SQLGlot with engine-verified reproducers
+  (#9513–#9517: invalid md5 rendering both directions, DAYOFWEEK_ISO missing in Postgres,
+  date-literal minus integer, an umbrella of eight further gaps).
+- Out of scope for the course deadline: growing the uncovered classes into generator
+  templates and rules (the field material is systematized in the corpus summary).
+
+## How it works
 
 ```mermaid
 flowchart LR
-    G[Генератор: 14 шаблонов,<br/>парные рендеры GP и Trino] --> I[instances.jsonl<br/>семейства, split]
-    W[Синтетическое хранилище<br/>4 состояния данных] --> E[(PostgreSQL 16<br/>Trino + Iceberg)]
-    I --> R[Эталоны: исходный скрипт<br/>на исходном движке]
+    G[Generator: 14 templates,<br/>paired GP and Trino renders] --> I[instances.jsonl<br/>families, split]
+    W[Synthetic warehouse,<br/>4 data states] --> E[(PostgreSQL 16<br/>Trino + Iceberg)]
+    I --> R[References: source script<br/>on the source engine]
     E --> R
-    R --> D[dataset.jsonl<br/>формат арены]
-    D --> A[Арена: исследователи<br/>улучшают решатель]
-    S[Решатель: baseline на SQLGlot,<br/>дальше его меняет арена] --> A
-    M[Метрика: перевод на целевом<br/>движке, сравнение хешей таблиц] --> A
+    R --> D[dataset.jsonl,<br/>arena format]
+    D --> A[Arena: researchers<br/>improve the solver]
+    S[Solver: SQLGlot baseline,<br/>then evolved by the arena] --> A
+    M[Metric: execute on the target<br/>engine, compare table hashes] --> A
     E --> M
 ```
 
-## Структура
+## Layout
 
-Подробно, файл за файлом и с пометкой, что видит исследователь, - в [docs/repo-map.md](docs/repo-map.md).
+File by file, with notes on what the researcher sees — in [docs/repo-map.md](docs/repo-map.md).
 
 ```
-case/                  кейс арены
-  metric/              пакет метрики: metric.json, score.py, sqltr_metric/, тесты
-  dataset/             описание данных и split, generate.py
-  campaign/            условия кампании (черновик до подготовки кампании)
-  ways/baseline/       стартовый кандидат: SQLGlot, контракт runner арены
-  harness/             харнес sqltr-program: адаптер runner, образ sqltr-runner:1 (ADR 0008)
-  acceptance/          синтетическая приёмка развёртывания арены (19 проверок), замер стоимости кандидата
-  deploy/              развёртывание оценщиков на одной VM: operator.env, arena.sh
-  researcher/          образ исследователя с Hermes, шлюз модели с лимитом расходов, репетиция без расходов (ADR 0007)
-sqltr/                 генератор, хранилище, эталоны, локальный раннер (python -m sqltr)
-stand/                 docker compose: PostgreSQL 16 + Trino 483/Iceberg, скрипты для VM
+case/                  arena case
+  metric/              metric package: metric.json, score.py, sqltr_metric/, tests
+  dataset/             data description and split, generate.py
+  campaign/            campaign conditions (draft before the campaign prep)
+  ways/baseline/       starting candidate: SQLGlot, arena runner contract
+  harness/             sqltr-program harness: runner adapter, sqltr-runner:1 image (ADR 0008)
+  acceptance/          synthetic arena deployment acceptance (19 checks), candidate cost
+  deploy/              evaluators on one VM: operator.env, arena.sh
+  researcher/          researcher image with Hermes, model gateway with spend limit, no-spend rehearsal (ADR 0007)
+sqltr/                 generator, warehouse, references, local runner (python -m sqltr)
+stand/                 docker compose: PostgreSQL 16 + Trino 483/Iceberg, VM scripts
 docs/                  domain.md, arena.md, adr/, evolution.md, solution.md, talk.md
-skill/                 итоговый навык (после кампании)
-results/               сводки замеров; сырые логи в results/**/raw (вне git)
-operator/              сиды и данные public/private (вне git, только у оператора)
+skill/                 the packaged skill: SKILL.md, scripts (verbatim champion + CLI), harness, tests
+results/               measurement summaries; raw logs in results/**/raw (outside git)
+operator/              seeds and public/private data (outside git, operator only)
 ```
 
-## Как воспроизвести
+## Reproducing
 
-Локально (нужен только PostgreSQL; Trino-часть пропускается):
+Locally (PostgreSQL only; the Trino part is skipped):
 
 ```bash
 pip install -e . pytest
-export SQLTR_PG_HOST=127.0.0.1                      # sqltr_admin - владелец базы sqltr
+export SQLTR_PG_HOST=127.0.0.1                      # sqltr_admin owns the sqltr database
 python -m sqltr --local setup-pg
 python -m sqltr --local load-states --engine postgres
-python -m pytest -q                                   # 80 тестов: метрика (включая жульнические решения), генератор, харнес, holdout, шлюз модели, docstring-и
+python -m pytest -q                                   # 80 tests: metric (incl. cheating solvers), generator, harness, holdout, model gateway, docstrings
 python -m sqltr build-dataset --split train --families 250 --seed 20261101 --out data/train
 python -m sqltr --local build-references --split-dir data/train
 python -m sqltr --local run-local --split-dir data/train --directions trino2gp --no-cache --out results/local/train-trino2gp
 ```
 
-На VM (полный стенд, оба направления):
+On a VM (full stand, both directions):
 
 ```bash
-bash stand/vm-setup.sh          # один раз: Docker, uv
+bash stand/vm-setup.sh          # once: Docker, uv
 cp stand/.env.example stand/.env && nano stand/.env
-bash stand/bootstrap.sh         # стенд, данные, эталоны на Trino, self-check, baseline, тесты
+bash stand/bootstrap.sh         # stand, data, Trino references, self-check, baseline, tests
 ```
 
-Public и private генерирует оператор с секретными сидами из `operator/seeds.json` (каталог вне git):
+The operator generates public and private with secret seeds from `operator/seeds.json`
+(the directory is outside git):
 
 ```bash
 mkdir -p operator && python -c "import json, secrets; print(json.dumps({'public': secrets.randbits(62), 'private': secrets.randbits(62), 'secret': secrets.token_hex(16)}))" > operator/seeds.json
@@ -123,18 +152,41 @@ python -m sqltr build-dataset --split public  --families 100 --seed-file operato
 python -m sqltr build-dataset --split private --families 100 --seed-file operator/seeds.json --exclude data/train/instances.jsonl operator/public/instances.jsonl --out operator/private
 ```
 
-Приёмка арены на синтетике (поднимает train/public/private, проходит мини-кампанию до private):
+Synthetic arena acceptance (brings up train/public/private, runs a mini-campaign to private):
 
 ```bash
 python case/acceptance/run.py --arena /opt/arena --work /tmp/sqltr-accept --runner-image sqltr-runner:1 --local
 ```
 
-Локальный прогон 4.11 только на PostgreSQL: 19/19 проверок ([отчёт](results/acceptance/local-2026-11-04.json)). На VM 8.11 с Trino и обоими направлениями: 19/19 за 302 с ([отчёт](results/acceptance/vm-2026-11-08.json)). Развёртывание на VM - [case/deploy/README.md](case/deploy/README.md).
+Local run of Nov 4, PostgreSQL only: 19/19 checks ([report](results/acceptance/local-2026-11-04.json)).
+On the VM Nov 8 with Trino and both directions: 19/19 in 302 s
+([report](results/acceptance/vm-2026-11-08.json)). VM deployment — [case/deploy/README.md](case/deploy/README.md).
 
-## Модели
+The skill itself runs anywhere with one pinned dependency:
 
-Исследователи арены и LLM-фоллбэк решателя: Claude Haiku 5.5, усилие Medium (выбор по замерам 20.11: ~$0.04 на кандидата против неработоспособного Max, [ADR 0007](docs/adr/0007-models.md)). Индекс Artificial Analysis - 36, у DeepSeek V4.1 Flash 1017 - 32 (проверено 31.10.2026), поэтому правило курса 0-1 выполнено. Основная кампания идет с решателем без модели; LLM-харнес подключается после приемки gateway. Все вызовы модели исследователя идут через свой шлюз с лимитом расходов: ключ есть только у него. Цепочка проверена по нарастающей: репетиция с фальшивым провайдером ([отчет](results/researcher/rehearsal-2026-11-08.json)), настоящий вызов ([real_check](results/researcher/real-check-2026-11-20.json)), капнутый тест ([отчет](results/researcher/capped-test-2026-11-20.json)), идущая кампания ([интерим](results/campaign/sqltr-c1-interim-2026-11-20.json)). Подробности в [ADR 0007](docs/adr/0007-models.md) и [case/researcher/README.md](case/researcher/README.md).
+```bash
+cd skill && python -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python scripts/translate.py --from greenplum --to trino script.sql
+```
 
-## Арена
+## Models
 
-Арена закреплена по SHA-256 архива `18519eee87328febd8f3f7ea772705bdf2400fbd4610ff9cb05adcc3a8c8a687`, код арены в репозиторий не копируется ([ADR 0001](docs/adr/0001-arena-pin.md)). Как мы понимаем арену и как кейс ложится на ее контракт - в [docs/arena.md](docs/arena.md).
+Arena researchers and the solver's LLM fallback: Claude Haiku 5.5, effort Medium (chosen by
+the Nov 20 measurements: ~$0.04 per candidate vs a non-working Max,
+[ADR 0007](docs/adr/0007-models.md)). The Artificial Analysis index is 36 for Haiku 5.5 and
+32 for DeepSeek V4.1 Flash (checked Oct 31, 2026), so course rule 0-1 is satisfied. The main
+campaign runs a model-free solver; the LLM harness is attached after the gateway acceptance.
+All researcher model calls go through a custom gateway with a spend limit: only the gateway
+holds the key. The chain was verified incrementally: a rehearsal with a fake provider
+([report](results/researcher/rehearsal-2026-11-08.json)), a real call
+([real_check](results/researcher/real-check-2026-11-20.json)), a capped test
+([report](results/researcher/capped-test-2026-11-20.json)), the live campaign
+([interim](results/campaign/sqltr-c1-interim-2026-11-20.json)). The skill's harness agent
+is model-agnostic: the packaged NL-tasks ran with deepseek via a LiteLLM gateway.
+
+## Arena
+
+The arena is pinned by the SHA-256 of its archive
+`18519eee87328febd8f3f7ea772705bdf2400fbd4610ff9cb05adcc3a8c8a687`; the arena code is not
+copied into the repository ([ADR 0001](docs/adr/0001-arena-pin.md)). How we understand the
+arena and how the case maps onto its contract — in [docs/arena.md](docs/arena.md).
