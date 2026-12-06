@@ -30,3 +30,7 @@ CLAUDE.local.md
 # the committed tasks/inputs and the JSON reports in results/harness/
 skill/harness/out/
 skill/harness/logs_agent*.log
+
+# third-party corpus scripts stay at their upstream repos, never copy the texts here
+skill/harness/input/03_*
+skill/harness/tasks/03_*
