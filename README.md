@@ -19,6 +19,19 @@
 
 Train-цифры получены на VM 8.11 (2 vCPU, 8 ГБ RAM) исполнением на настоящих PostgreSQL и Trino: [сводка](results/baseline/train/summary.json), [материалы стенда](results/stand/). Self-check: все 250 пар train и все 12 пар holdout дают равные результаты на двух движках. На holdout baseline решает gp2trino 1 из 12, trino2gp 0 из 12 ([сводка](results/baseline/holdout/summary.json)). Все замеры с пояснениями - в [results/README.md](results/README.md).
 
+## Статус на 05.12 (перед ЧП3): навык B-8 закрыт
+
+- **Навык B-8 упакован и проверен** ([skill/](skill/)): вербатим-снимок чемпиона cand-30 + CLI
+  `translate.py`, зависимость закреплена (`sqlglot==30.27.0`). Подключён к open-source харнесу
+  (smolagents): агент на NL-задаче сам вызывает навык, перевод программно проверяется на
+  движках — обе задачи дают равные таблицы ([results/harness/](results/harness/)).
+- **Полевой кейс**: реальный прод-скрипт (15 шагов) против ручного переноса того же автора —
+  [results/field/summary.md](results/field/summary.md): безопасные классы закрыты идентично,
+  главный пробел — дата-арифметика над колонками (кандидат в правила и PR в SQLGlot).
+- **Материалы защиты**: презентация ЧП3 — [docs/chp3-presentation.html](docs/chp3-presentation.html)
+  (генератор [make_chp3_presentation.py](docs/make_chp3_presentation.py), все цифры из JSON-артефактов).
+- Осталось по плану: PR в SQLGlot (после защиты).
+
 ## Статус на 22.11 (после ЧП2 и бонусной кампании c3)
 
 - **Кампания `sqltr-c1` завершена**: полный цикл арены пройден - поиск (30 предложений, train 1.0), ранний стоп оператора с двойным свидетельством (журнал + `search-control/stop.json`), финализация K=5, public, одноразовая private-оценка, выбор N=3.
