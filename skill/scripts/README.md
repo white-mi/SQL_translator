@@ -1,17 +1,18 @@
-# scripts/ — решатель навыка
+# scripts/ — the solver of the skill
 
-| Файл | Что это |
+| File | What it is |
 |---|---|
-| `solve.py` | Вербатим-снимок `cand-30` — победителя кампании `sqltr-c1` (318 строк, без ручных правок). Функция `translate(script, direction)` — ядро; `main()` — JSON-контракт раннера арены (stdin `{"input": ...}` → stdout `{"answer": ...}`). |
-| `sqlsplit.py` | Разделитель операторов — копия из пакета метрики: кандидат самодостаточен, раннер видит только `/candidate`. |
-| `translate.py` | Человеческий CLI: `--from/--to` + файл или stdin, переведённый скрипт в stdout. |
+| `solve.py` | A verbatim snapshot of `cand-30`, the winner of campaign `sqltr-c1` (318 lines, no manual edits). The `translate(script, direction)` function is the core; `main()` is the arena runner JSON contract (stdin `{"input": ...}` → stdout `{"answer": ...}`). |
+| `sqlsplit.py` | Statement splitter — a copy from the metric package: a candidate is self-contained, the runner only sees `/candidate`. |
+| `translate.py` | Human CLI: `--from/--to` + a file or stdin, translated script to stdout. |
 
-Запуск (зависимость одна, закреплена в `../requirements.txt`):
+Run (a single pinned dependency in `../requirements.txt`):
 
 ```bash
 .venv/bin/python translate.py --from postgres --to trino script.sql
 ```
 
-Модульная докстрока `solve.py` упоминает `cand-02`: исследователь арены вёл скелет файла
-с первых кандидатов и не обновлял шапку; содержимое — финальный cand-30 (сверено с журналом
-кампании, 318 строк). Проверка соответствия — `skill/tests/` (задачи B-8.3).
+The module docstring of `solve.py` mentions `cand-02`: the arena researcher kept the file
+skeleton from the early candidates and did not refresh the header; the content is the
+final cand-30 (cross-checked against the campaign journal, 318 lines). Verification of
+that claim lives in `skill/harness/`.

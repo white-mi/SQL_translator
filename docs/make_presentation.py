@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Generate the checkpoint-3 presentation: the final defense, 10-15 minutes, non-domain audience.
+"""Generate the project presentation: 10-15 minutes, a non-domain audience.
 
 Reads the committed campaign artifacts (results/campaign/*.json), the B-8 harness reports
 (results/harness/*.json) and renders one self-contained dark HTML page with inline SVG charts,
-in the same style as the checkpoint-2 deck. Every number on the page comes from a file in the
-repository - no hand-typed figures. Output: docs/chp3-presentation.html (git-ignored as a build
+in the same visual style as the earlier deck. Every number on the page comes from a file in the
+repository - no hand-typed figures. Output: docs/presentation.html (git-ignored as a build
 artifact; the generator and the sources are what gets committed).
 """
 
@@ -92,7 +92,7 @@ def build() -> str:
     tasks = [HARN[k] for k in sorted(HARN)]
 
     head = f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">
-<title>ЧП3 · SQL-переводчик, выращенный на арене</title><style>
+<title>SQL-переводчик, выращенный на арене</title><style>
  body {{ margin:0; background:{PALETTE['bg']}; color:{PALETTE['ink']};
         font:15px/1.55 -apple-system,'Segoe UI',Roboto,sans-serif; }}
  main {{ max-width:960px; margin:0 auto; padding:28px 20px 80px; }}
@@ -122,7 +122,7 @@ def build() -> str:
  .arrow {{ align-self:center; color:{PALETTE['dim']}; font-size:20px; }}
 </style></head><body><main>"""
 
-    s_title = (f'<p class="sub">ЧП3 · финальная защита · DeepPavlov/ИТМО · осень 2026</p>'
+    s_title = (f'<p class="sub">DeepPavlov/ИТМО · осень 2026</p>'
                f'<h1>SQL-переводчик, выращенный эволюцией на арене</h1>'
                f'<p class="sub">Greenplum ↔ Trino (Iceberg) · метрика без LLM · исследователь — Claude Haiku 5.5</p>')
 
@@ -242,6 +242,6 @@ results/corpus/ (скрипты — публичные репо, тексты н
 
 
 if __name__ == "__main__":
-    out = ROOT / "docs" / "chp3-presentation.html"
+    out = ROOT / "docs" / "presentation.html"
     out.write_text(build(), encoding="utf-8")
     print(f"written: {out}")

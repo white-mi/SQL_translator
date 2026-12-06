@@ -1,6 +1,6 @@
 # SQLTR: SQL dialect translator grown on an evolution arena
 
-Assignment B of the Agentic LLM Systems course (ITMO × DeepPavlov, fall 2026). Own topic, approved.
+A project of the Agentic LLM Systems course (ITMO × DeepPavlov, fall 2026).
 
 The solver translates multi-statement SQL scripts between PostgreSQL/Greenplum and Trino
 on Iceberg, in both directions. A translation counts only if, executed on the target engine,
@@ -8,12 +8,12 @@ it produces the same output tables as the source script on the source engine acr
 data states. The metric is fully programmatic, no LLM in judging. The solution was grown
 by evolution on the DeepPavlov arena on top of a SQLGlot baseline.
 
-## The result in one table
+## Campaign 1 — labeled world: private 1.000
 
-Main campaign `sqltr-c1`, finished Nov 20 (30 of 50 proposals, operator early stop at the
-1.0 plateau; finalization and private by the arena; artifact —
+30 of 50 proposals, operator early stop at the 1.0 plateau; finalization and private by
+the arena; artifact —
 [results/campaign/sqltr-c1-final-2026-11-20.json](results/campaign/sqltr-c1-final-2026-11-20.json),
-analysis — [docs/evolution.md](docs/evolution.md)).
+analysis — [docs/evolution.md](docs/evolution.md).
 
 | Candidate | Train (500) | Public | **Private (200)** | Holdout (24) |
 |---|---|---|---|---|
@@ -27,6 +27,7 @@ Medium, ~$0.05 per candidate). Holdout — 12 hand-written pairs outside the gen
 **×18 with zero semantic errors**: every executed script produced correct tables, the 6
 remaining failures are untrained constructs. The cand-27/cand-28 tie on private (0.955)
 was resolved by solver time (121.0 s vs 126.9 s) — the arena's regular tie-break.
+(Campaign ids like `c1`/`c3` below follow the arena journal file names.)
 
 Train figures were measured on a VM (Nov 8, 2 vCPU / 8 GB) by execution on real PostgreSQL
 and Trino: [summary](results/baseline/train/summary.json), [stand materials](results/stand/).
@@ -35,18 +36,19 @@ On holdout the baseline solves 1 of 12 gp2trino and 0 of 12 trino2gp
 ([summary](results/baseline/holdout/summary.json)). All measurements with explanations —
 in [results/README.md](results/README.md).
 
-## Bonus campaign c3: compositional world + blind feedback (Nov 21–22)
+## Campaign 2 — compositional world, blind feedback: better transfer
 
-A harder curriculum on two axes at once ([ADR 0010](docs/adr/0010-campaign-v2-compositional.md),
+An equal second campaign, a harder curriculum on two axes at once
+([ADR 0010](docs/adr/0010-campaign-v2-compositional.md),
 [ADR 0011](docs/adr/0011-campaign-c3-blind.md)): the generator composes two scenarios into
 one script, and the metric hides the failure class — a failing example reports only the
 score. Result — [sqltr-c3-final-2026-11-22.json](results/campaign/sqltr-c3-final-2026-11-22.json).
 
-| | c1 (easy world, labeled errors) | **c3 (compositional, blind)** |
+| | Campaign 1 (`c1`, labeled errors) | **Campaign 2 (`c3`, blind compositional)** |
 |---|---|---|
 | Limit used | 30/50 | 30/30 |
 | Train best | 1.000 | 0.800 |
-| Private | 1.000 (baseline 0.060) | **0.740** (baseline 0.065) |
+| Private | 1.000 (baseline 0.060) | 0.740 (baseline 0.065) |
 | **Holdout (outside the generator)** | 0.750 | **0.917** (trino2gp 1.000) |
 | Researcher cost | $1.43 | $1.25 |
 
@@ -59,29 +61,27 @@ probe on 750 fresh families
 the c1 champion transfers into the compositional world at 0.931 (gp2trino 1.0 — no
 overfitting), i.e. with full error diagnostics the world would have stayed a checklist.
 
-## Status (Dec 5, 2026, before checkpoint 3) — assignment B complete
+## The packaged skill, and how it was verified
 
-- **Skill B-8 packaged and proven** ([skill/](skill/)): a verbatim snapshot of the cand-30
-  champion + human CLI (`translate.py`), the single dependency pinned (`sqlglot==30.27.0`).
-  Plugged into an open-source harness (smolagents): on a natural-language task the agent
-  itself calls the skill tool, and the translation is verified programmatically on both
-  engines — all three NL-tasks give equal tables ([results/harness/](results/harness/)),
-  including a real-world corpus script translated by a deepseek agent (6/6 compared
-  SELECTs equal).
+- **The skill** ([skill/](skill/)): a verbatim snapshot of the cand-30 champion + human
+  CLI (`translate.py`), the single dependency pinned (`sqlglot==30.27.0`). Plugged into
+  an open-source harness (smolagents): on a natural-language task the agent itself calls
+  the skill tool, and the translation is verified programmatically on both engines — all
+  three NL-tasks give equal tables ([results/harness/](results/harness/)), including a
+  real-world corpus script translated by a deepseek agent (6/6 compared SELECTs equal).
 - **External corpus**: five real Greenplum scripts from public GitHub repos (window
   analytics, NLP bigrams, arrays/JSONB, DDL) run on both engines against the baseline —
   [results/corpus/summary.md](results/corpus/summary.md): the champions are exact with
   zero semantic errors, the baseline fails semantically on ROUND over bare DECIMAL
   (`121` instead of `120.5`); the uncovered classes are the roadmap.
-- **Defense materials**: checkpoint-3 deck —
-  [docs/chp3-presentation.html](docs/chp3-presentation.html) (generator:
-  [make_chp3_presentation.py](docs/make_chp3_presentation.py), every figure comes from the
-  JSON artifacts). Checkpoint-2 notes — [docs/chp2-2026-11-20.md](docs/chp2-2026-11-20.md).
-- Five upstream issues filed against SQLGlot with engine-verified reproducers
+- **Presentation**: [docs/presentation.html](docs/presentation.html)
+  (generator: [make_presentation.py](docs/make_presentation.py), every figure
+  comes from the JSON artifacts).
+- Five issues filed against SQLGlot with engine-verified reproducers
   (#9513–#9517: invalid md5 rendering both directions, DAYOFWEEK_ISO missing in Postgres,
   date-literal minus integer, an umbrella of eight further gaps).
-- Out of scope for the course deadline: growing the uncovered classes into generator
-  templates and rules (the field material is systematized in the corpus summary).
+- Next: growing the uncovered classes into generator templates and rules (systematized
+  in the corpus summary).
 
 ## How it works
 
@@ -174,8 +174,8 @@ cd skill && python -m venv .venv && .venv/bin/pip install -r requirements.txt
 Arena researchers and the solver's LLM fallback: Claude Haiku 5.5, effort Medium (chosen by
 the Nov 20 measurements: ~$0.04 per candidate vs a non-working Max,
 [ADR 0007](docs/adr/0007-models.md)). The Artificial Analysis index is 36 for Haiku 5.5 and
-32 for DeepSeek V4.1 Flash (checked Oct 31, 2026), so course rule 0-1 is satisfied. The main
-campaign runs a model-free solver; the LLM harness is attached after the gateway acceptance.
+32 for DeepSeek V4.1 Flash (checked Oct 31, 2026). The campaigns run a model-free solver;
+the LLM harness is attached after the gateway acceptance.
 All researcher model calls go through a custom gateway with a spend limit: only the gateway
 holds the key. The chain was verified incrementally: a rehearsal with a fake provider
 ([report](results/researcher/rehearsal-2026-11-08.json)), a real call

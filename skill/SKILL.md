@@ -1,71 +1,70 @@
 ---
 name: sql-dialect-translate
-description: Перевести SQL-скрипт между PostgreSQL/Greenplum и Trino (Iceberg) с сохранением результатов. Использовать, когда пользователь просит перенести скрипт, витрину или ETL-шаг между этими движками.
+description: Translate a SQL script between PostgreSQL/Greenplum and Trino (Iceberg) preserving results. Use when the user asks to port a script, a mart or an ETL step between these engines.
 ---
 
-# Перевод SQL-скриптов PostgreSQL/Greenplum ↔ Trino
+# Translating SQL scripts: PostgreSQL/Greenplum ↔ Trino
 
-Навык упаковывает решатель, выращенный эволюцией на арене DeepPavlov (кампания `sqltr-c1`,
-победитель **cand-30**: train/public/private **1.000** против 0.060 у baseline на SQLGlot;
-holdout из рукописных пар вне генератора — 0.750). Код решателя лежит здесь вербатим,
-без ручных правок: `scripts/solve.py`.
+The skill packages a solver grown by evolution on the DeepPavlov arena (campaign `sqltr-c1`,
+winner **cand-30**: train/public/private **1.000** vs 0.060 for the SQLGlot baseline;
+holdout of hand-written pairs outside the generator — 0.750). The solver code sits here
+verbatim, without manual edits: `scripts/solve.py`.
 
-## Когда использовать
+## When to use
 
-- «Переведи этот скрипт с Greenplum на Trino» и обратно (оба направления).
-- Миграция витрин и ETL-шагов между PostgreSQL-совместимым MPP-хранилищем и lakehouse на Trino.
-- Скрипт из нескольких операторов через `;` — переводится пооператорно.
+- "Translate this script from Greenplum to Trino" and back (both directions).
+- Migrating marts and ETL steps between a PostgreSQL-compatible MPP warehouse and a
+  Trino lakehouse.
+- A multi-statement script (`;`-separated) — translated statement by statement.
 
-Когда НЕ использовать: другие диалеки (MySQL, Oracle, …), одиночные SELECT ради кросс-движковой
-совместимости, генерация SQL с нуля.
+When NOT to use: other dialects (MySQL, Oracle, …), single SELECTs for cross-engine
+compatibility, generating SQL from scratch.
 
-## Как использовать
+## How to use
 
 ```bash
-cd <каталог навыка>
-python -m venv .venv && .venv/bin/pip install -r requirements.txt   # зависимость одна: sqlglot==30.27.0
+cd <skill directory>
+python -m venv .venv && .venv/bin/pip install -r requirements.txt   # one dependency: sqlglot==30.27.0
 .venv/bin/python scripts/translate.py --from postgres --to trino script.sql > script_trino.sql
 .venv/bin/python scripts/translate.py --from trino --to greenplum - < script_trino.sql
 ```
 
-Вход — файл со скриптом (или stdin через `-`), выход — переведённый скрипт в stdout.
-Синонимы диалектов: `postgres` = `greenplum` (решатель читает Greenplum как PostgreSQL).
-См. также JSON-контракт арены в `scripts/solve.py::main` — тот же файл запускается раннером арены.
+The input is a script file (or stdin via `-`), the output is the translated script on
+stdout. Dialect synonyms: `postgres` = `greenplum` (the solver reads Greenplum as
+PostgreSQL). See also the arena runner JSON contract in `scripts/solve.py::main` — the
+same file runs under the arena runner.
 
-## Как устроено (чтобы предсказывать поведение)
+## How it works (to predict its behavior)
 
-Конвейер: маскирование строк/комментариев → предобработка входа регулярными правилами
-(вырезание DDL-клауз, которые SQLGlot не разбирает: Greenplum `DISTRIBUTED BY`, `WITH (…)`,
-`PARTITION BY`; Trino `WITH (format/partitioning)`, префикс `iceberg.`) → пооператорный
-`sqlglot.transpile` → постобработка выхода ~30 правилами в два слоя (арифметика дат,
-`md5`/`to_utf8`/`to_hex`, `regexp_like` ↔ `~`, `UPDATE … FROM` ↔ `MERGE`, `unnest`/`generate_series`,
-типы `DOUBLE`/`DECIMAL` и др.). Полный список классов — [docs/solution.md](../docs/solution.md).
+Pipeline: mask strings/comments → preprocess the input with regular rules (strip the DDL
+clauses SQLGlot cannot parse: Greenplum `DISTRIBUTED BY`, `WITH (…)`, `PARTITION BY`;
+Trino `WITH (format/partitioning)`, the `iceberg.` catalog prefix) → per-statement
+`sqlglot.transpile` → postprocess the output with ~30 rules in two layers (date
+arithmetic, `md5`/`to_utf8`/`to_hex`, `regexp_like` ↔ `~`, `UPDATE … FROM` ↔ `MERGE`,
+`unnest`/`generate_series`, `DOUBLE`/`DECIMAL` types and more). The full class map is in
+[docs/solution.md](../docs/solution.md).
 
-**Решатель никогда не падает:** неразобранная конструкция проходит в выход как есть —
-перевод «молча неполный», а не ошибка. Проверяйте результат исполнением на целевом движке.
+**The solver never crashes:** an unrecognized construct passes through as is — the
+translation is "silently incomplete", not an error. Verify the result by executing it on
+the target engine.
 
-## Ограничения (честная граница по holdout, 24 рукописные пары)
+## Honest limits (holdout, 24 hand-written pairs)
 
-- Конструкции вне карты классов остаются без перевода: вложенный `count_if(regexp_like(...))`,
-  `timestamptz` в `GENERATE_SERIES`, редкие формы интервалов, `JOIN USING` — 6 провалов из 24.
-- Семантических ошибок нет: все исполненные скрипты дали верные таблицы (метрика — совпадение
-  выходных таблиц на 4 состояниях данных).
-- Правила настроены на мир генератора кампании; узкие паттерны могут не распознать
-  рукописные варианты. Бонусная кампания `sqltr-c3` (композиционные скрипты без ярлыков ошибок)
-  дала решатель с лучшим переносом (holdout 0.917) — см. [docs/evolution.md](../docs/evolution.md);
-  в навык упакован чемпион основной кампании как итоговое решение.
-- **Проверено на внешнем корпусе** реальных Greenplum-скриптов с GitHub
-  ([results/corpus/summary.md](../results/corpus/summary.md)): все сравнимые запросы
-  переведены без семантических ошибок (baseline на том же корпусе ошибается в ROUND).
-  Не покрывает: дата-арифметику над **колонками** (`a − b` остаётся как есть, в Trino
-  не исполнимо — правило знает только литеральные даты), `PERCENTILE_CONT`/`MEDIAN`,
-  `SERIAL PRIMARY KEY` и прочие DDL-ограничения Iceberg, `analyze`/`grant`/вызовы
-  pg-функций (проходят как есть), операторы массивов `@>`, PG-литералы `'{a,b}'`.
-- Дата-литералы в `INSERT … VALUES` переносите с явным `DATE '…'`: голая строка остаётся
-  строкой, и строгая типизация Trino отвергнет вставку в date-колонку.
-
-## Происхождение
-
-Выращено на арене DeepPavlov: 30 предложений исследователя (Claude Haiku 5.5 Medium, $1.43),
-каждый закрывал самый массовый класс ошибок train. Разбор эволюции — [docs/evolution.md](../docs/evolution.md),
-итоговое решение — [docs/solution.md](../docs/solution.md).
+- Constructs outside the class map stay untranslated: nested `count_if(regexp_like(...))`,
+  `timestamptz` in `GENERATE_SERIES`, rare interval forms, `JOIN USING` — 6 failures of 24.
+- Zero semantic errors: every executed script produced correct tables (the metric compares
+  output tables across 4 data states).
+- The rules are tuned to the campaign generator's world; narrow patterns may not recognize
+  hand-written variants. The second campaign (`sqltr-c3`, compositional scripts without
+  error labels) produced a solver with better transfer (holdout 0.917) — see
+  [docs/evolution.md](../docs/evolution.md); the packaged skill is the first campaign's
+  champion as the final solution.
+- **Verified on an external corpus** of real Greenplum scripts from public GitHub repos
+  ([results/corpus/summary.md](../results/corpus/summary.md)): every comparable query was
+  translated with zero semantic errors (the baseline fails semantically on ROUND on the
+  same corpus). Not covered: date arithmetic over **columns** (`a − b` stays as is and
+  will not execute on Trino — the rule only knows literal dates), `PERCENTILE_CONT`/`MEDIAN`,
+  `SERIAL PRIMARY KEY` and other Iceberg DDL constraints, `analyze`/`grant`/pg-function
+  calls (pass through), array operators `@>`, PG array literals `'{a,b}'`.
+- Use explicit `DATE '…'` literals in `INSERT … VALUES`: a bare string stays a string, and
+  Trino's strict typing rejects it for a date column.
