@@ -124,15 +124,7 @@ def build() -> str:
 
     s_title = (f'<p class="sub">ЧП3 · финальная защита · DeepPavlov/ИТМО · осень 2026</p>'
                f'<h1>SQL-переводчик, выращенный эволюцией на арене</h1>'
-               f'<p class="sub">Greenplum ↔ Trino (Iceberg) · метрика без LLM · исследователь — Claude Haiku 5.5</p>'
-               f'<div class="panel">Одна работа — две кампании: <b>закрыть распределение</b> и '
-               f'<b>научиться переносить за его пределы</b>.<br>'
-               f'<span class="big">private 0.060 → 1.000</span> <span class="sub">— лёгкий мир, кампания c1 · '
-               f'×16.7 против baseline на SQLGlot</span><br>'
-               f'<span class="big">holdout 0.917</span> <span class="sub">— жёсткий мир, бонусная кампания c3 · '
-               f'лучший перенос вне генератора</span><br>'
-               f'<span class="sub">полная стоимость работы исследователя за обе кампании — $2.68 '
-               f'($1.43 + $1.25)</span></div>')
+               f'<p class="sub">Greenplum ↔ Trino (Iceberg) · метрика без LLM · исследователь — Claude Haiku 5.5</p>')
 
     s_task = section("task", "Задача: один отчёт — два движка", f"""
 <p>Скрипт считает витрину на Greenplum; его нужно перенести на Trino (lakehouse), и обратно.
