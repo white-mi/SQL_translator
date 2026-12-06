@@ -1,4 +1,4 @@
-# External corpus: real Greenplum SQL from GitHub vs baseline / c1 / c3
+# External corpus: real Greenplum SQL from GitHub vs baseline / c1 / c2
 
 Five public production-style Greenplum/PostgreSQL scripts (analytics-heavy: window
 functions, NLP bigrams, arrays/JSONB, DDL), selected by "non-trivial, 50–260 lines,
@@ -23,7 +23,7 @@ by statement on both sides; SELECT results are compared with statement-aligned p
 
 ## Results (generative seeds, PostgreSQL 16 + Trino 483/Iceberg)
 
-| Script | baseline | c1_best (cand-30) | c3_best (correlated-unnest) |
+| Script | baseline | c1_best (cand-30) | c2_best (correlated-unnest) |
 |---|---|---|---|
 | window analytics (8 SELECTs) | 5/6 comparable + **a semantic error** | **6/6** | **6/6** |
 | NLP bigrams (1 comparable; the madlib tail fails on source PG) | 0/1, tables != | **1/1, tables match** | 1/1, match |
@@ -34,7 +34,7 @@ by statement on both sides; SELECT results are compared with statement-aligned p
 The headline fact: **the baseline fails semantically on someone else's real script** —
 `ROUND(AVG(x) OVER (…), 2)` yields `121` instead of `120.5` on Trino (bare `DECIMAL(38,0)`
 drops the fractional part). The rule grown by the arena (cand-27/28, `DECIMAL(38,10)`)
-fixes it: the champions are exact at 6/6. Zero semantic errors for c1 and c3 on the corpus.
+fixes it: the champions are exact at 6/6. Zero semantic errors for c1 and c2 on the corpus.
 
 ## Classes covered by nobody (the roadmap)
 

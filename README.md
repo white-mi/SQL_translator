@@ -27,7 +27,7 @@ Medium, ~$0.05 per candidate). Holdout — 12 hand-written pairs outside the gen
 **×18 with zero semantic errors**: every executed script produced correct tables, the 6
 remaining failures are untrained constructs. The cand-27/cand-28 tie on private (0.955)
 was resolved by solver time (121.0 s vs 126.9 s) — the arena's regular tie-break.
-(Campaign ids like `c1`/`c3` below follow the arena journal file names.)
+(Campaign ids like `c1`/`c2` follow the arena journal file names.)
 
 Train figures were measured on a VM (Nov 8, 2 vCPU / 8 GB) by execution on real PostgreSQL
 and Trino: [summary](results/baseline/train/summary.json), [stand materials](results/stand/).
@@ -40,11 +40,11 @@ in [results/README.md](results/README.md).
 
 An equal second campaign, a harder curriculum on two axes at once
 ([ADR 0010](docs/adr/0010-campaign-v2-compositional.md),
-[ADR 0011](docs/adr/0011-campaign-c3-blind.md)): the generator composes two scenarios into
+[ADR 0011](docs/adr/0011-campaign-c2-blind.md)): the generator composes two scenarios into
 one script, and the metric hides the failure class — a failing example reports only the
-score. Result — [sqltr-c3-final-2026-11-22.json](results/campaign/sqltr-c3-final-2026-11-22.json).
+score. Result — [sqltr-c2-final-2026-11-22.json](results/campaign/sqltr-c2-final-2026-11-22.json).
 
-| | Campaign 1 (`c1`, labeled errors) | **Campaign 2 (`c3`, blind compositional)** |
+| | Campaign 1 (`c1`, labeled errors) | **Campaign 2 (`c2`, blind compositional)** |
 |---|---|---|
 | Limit used | 30/50 | 30/30 |
 | Train best | 1.000 | 0.800 |
@@ -54,7 +54,7 @@ score. Result — [sqltr-c3-final-2026-11-22.json](results/campaign/sqltr-c3-fin
 
 Two findings: (1) blind feedback costs regressions and idle slots (0.49 → 0.32 on
 `split-array`, flat hypothesis runs) — inside the distribution the evolution slowed down;
-(2) **the harder textbook taught transfer better** — on the 12 hand-written pairs the c3
+(2) **the harder textbook taught transfer better** — on the 12 hand-written pairs the c2
 winner beat the c1 champion (0.917 vs 0.750) with zero semantic errors. The difficulty
 probe on 750 fresh families
 ([report](results/campaign/v2-difficulty-probe-2026-11-21.json)) justifies the blind axis:

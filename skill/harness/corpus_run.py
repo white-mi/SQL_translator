@@ -3,7 +3,7 @@
 For each executable corpus script: build the source side on PostgreSQL (seed tables + the
 script itself, both through the arena's gp_shim), collect the results of every SELECT/WITH
 statement plus the list of created tables; then translate the script with each solver
-(baseline / c1 champion / c3 winner - anything speaking the runner JSON contract) and do the
+(baseline / campaign-1 champion / campaign-2 winner - anything speaking the runner JSON contract) and do the
 same on Trino in its own schema. A SELECT counts as equal when the normalized row sets match.
 
 Usage: .venv/bin/python corpus_run.py --corpus-dir DIR --seeds-file FILE

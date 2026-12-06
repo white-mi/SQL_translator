@@ -55,7 +55,7 @@ the target engine.
 - Zero semantic errors: every executed script produced correct tables (the metric compares
   output tables across 4 data states).
 - The rules are tuned to the campaign generator's world; narrow patterns may not recognize
-  hand-written variants. The second campaign (`sqltr-c3`, compositional scripts without
+  hand-written variants. The second campaign (`sqltr-c2`, compositional scripts without
   error labels) produced a solver with better transfer (holdout 0.917) — see
   [docs/evolution.md](../docs/evolution.md); the packaged skill is the first campaign's
   champion as the final solution.

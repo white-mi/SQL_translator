@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 C1 = json.loads((ROOT / "results/campaign/sqltr-c1-final-2026-11-20.json").read_text(encoding="utf-8"))
-C3 = json.loads((ROOT / "results/campaign/sqltr-c3-final-2026-11-22.json").read_text(encoding="utf-8"))
+C2 = json.loads((ROOT / "results/campaign/sqltr-c2-final-2026-11-22.json").read_text(encoding="utf-8"))
 HARN = {p.name[:5]: json.loads(p.read_text(encoding="utf-8"))
         for p in sorted((ROOT / "results/harness").glob("task*.json"))}
 
@@ -86,7 +86,7 @@ def kv(pairs: list[tuple[str, str]]) -> str:
 def build() -> str:
     """Render the full HTML deck."""
     curve1 = c1_curve()
-    curve3 = [{**c, "best": c["best_so_far"]} for c in C3["curve"]]
+    curve3 = [{**c, "best": c["best_so_far"]} for c in C2["curve"]]
     c1_final = C1["scores"]
     holdout_c1 = C1["scores"]["holdout_winners"]["cand-30"]
     tasks = [HARN[k] for k in sorted(HARN)]
@@ -167,31 +167,31 @@ def build() -> str:
 класс ошибок по разбивке train. Половина всего роста — первый шаг: не «лучшие правила»,
 а устойчивость разбора.</p>""")
 
-    s_overfit = section("overfit", "Переобучение: c1 чисто, c3 — умеренный разрыв (граница — вне генератора)", f"""
+    s_overfit = section("overfit", "Переобучение: c1 чисто, c2 — умеренный разрыв (граница — вне генератора)", f"""
 <table class="d"><tr><th>Кандидат</th><th>Train</th><th>Public</th><th>Private</th><th>Holdout (24, вручную)</th></tr>
 <tr><td>baseline SQLGlot (c1)</td><td>0.064</td><td>—</td><td>0.060</td><td>0.042</td></tr>
 <tr><td><b>cand-30</b> (c1)</td><td class="g">1.000</td><td class="g">1.000</td><td class="g">1.000</td><td class="w">{holdout_c1}</td></tr>
-<tr><td><b>correlated-unnest</b> (c3)</td><td>0.800</td><td>0.765</td><td class="w">0.740</td><td class="g">0.917</td></tr></table>
+<tr><td><b>correlated-unnest</b> (c2)</td><td>0.800</td><td>0.765</td><td class="w">0.740</td><td class="g">0.917</td></tr></table>
 <p>У финалистов c1 разрыва train→public→private нет: правила — семантические перезаписи
-классов, а не заплатки под примеры. У победителя c3 умеренный разрыв 0.800→0.740 —
+классов, а не заплатки под примеры. У победителя c2 умеренный разрыв 0.800→0.740 —
 цена слепого режима (провал отдаёт только счёт, гипотезы не всегда подтверждаемы);
-при этом именно c3 лучше всех переносится вне генератора. Честная граница любого
+при этом именно c2 лучше всех переносится вне генератора. Честная граница любого
 решения — holdout из рукописных пар: провалы — необученные конструкции,
 <b>ни одной семантической ошибки</b>.</p>""")
 
-    s_c3 = section("c3", "Кампания c3: слепая обратная связь + композиция — вторая ось той же работы",
+    s_c2 = section("c2", "Кампания c2: слепая обратная связь + композиция — вторая ось той же работы",
                    svg_curve(curve3, 30, [
                        (14, PALETTE["bad"], "split-array: регресс 0.49 → 0.32"),
                        (25, PALETTE["good"], "календарные: второе дыхание"),
                        (30, PALETTE["warn"], "0.800 — лимит исчерпан"),
                    ]) + f"""
-<table class="d"><tr><th></th><th>c1 (ярлыки ошибок)</th><th>c3 (слепо + композиция)</th></tr>
-<tr><td>Private</td><td class="g">1.000</td><td>{max(C3["scores"]["private"].values()):.3f}</td></tr>
+<table class="d"><tr><th></th><th>c1 (ярлыки ошибок)</th><th>c2 (слепо + композиция)</th></tr>
+<tr><td>Private</td><td class="g">1.000</td><td>{max(C2["scores"]["private"].values()):.3f}</td></tr>
 <tr><td>Holdout (вне генератора)</td><td>0.750</td><td class="g">0.917 (trino2gp 1.000)</td></tr>
 <tr><td>Стоимость исследователя</td><td>$1.43</td><td>$1.25</td></tr></table>
 <p>Слепота (провал отдаёт только счёт) стоит регрессов и холостых слотов — внутри
 распределения эволюция замедлилась. Но <b>жёсткий учебник научил переносу</b>: на рукописных
-парах победитель c3 обошёл чемпиона c1 без единой семантической ошибки.</p>""")
+парах победитель c2 обошёл чемпиона c1 без единой семантической ошибки.</p>""")
 
     harness_rows = "".join(
         f'<tr><td>{t["task"]}</td><td>{t["source_engine"]} → {t["target_engine"]}</td>'
@@ -208,14 +208,14 @@ def build() -> str:
 results/harness; проверка программная, без LLM.</p>""")
 
     s_corpus = section("corpus", "Реальный продовый корпус с GitHub: оба движка, генеративные данные", """
-<table class="d"><tr><th>Скрипт (класс)</th><th>baseline</th><th>c1_best</th><th>c3_best</th></tr>
+<table class="d"><tr><th>Скрипт (класс)</th><th>baseline</th><th>c1_best</th><th>c2_best</th></tr>
 <tr><td>window-аналитика (8 SELECT)</td><td class="b">5/6 + семантическая ошибка</td><td class="g">6/6</td><td class="g">6/6</td></tr>
 <tr><td>NLP-биграммы (сравнимые)</td><td class="b">0/1, таблицы !=</td><td class="g">1/1, таблицы =</td><td class="g">1/1, =</td></tr>
 <tr><td>массивы/JSONB (выжившие)</td><td>1/1</td><td>1/1</td><td>1/1</td></tr>
 <tr><td>DDL ×2</td><td>!= / =</td><td class="g">= / =</td><td class="g">= / =</td></tr></table>
 <p><b>Baseline ошибается семантически на чужом реальном скрипте:</b> ROUND(AVG(x) OVER (…), 2)
 даёт в Trino <code>121</code> вместо <code>120.5</code> — bare DECIMAL(38,0) отбрасывает дробную часть.
-Правило cand-27/28 (DECIMAL(38,10)), выращенное ареной, ошибку закрывает; у c1 и c3
+Правило cand-27/28 (DECIMAL(38,10)), выращенное ареной, ошибку закрывает; у c1 и c2
 семантических ошибок на корпусе — ноль.</p>
 <p class="sub">Непокрытое никем — план доработок: PERCENTILE_CONT/MEDIAN, SERIAL PRIMARY KEY
 (Iceberg), операторы массивов @>, PG-литералы '{a,b}', extension-функции. Отчёт:
@@ -234,10 +234,10 @@ results/corpus/ (скрипты — публичные репо, тексты н
 
     s_next = section("next", "Что дальше", """
 <p>Триаж правил в SQLGlot (~8–10 точных отображений), доработки из внешнего корпуса
-(дата-арифметика колонок, PERCENTILE_CONT/MEDIAN, массивные операторы), наследие c3 —
+(дата-арифметика колонок, PERCENTILE_CONT/MEDIAN, массивные операторы), наследие c2 —
 как кандидат в следующую кампанию.</p>""")
 
-    return (head + s_title + s_task + s_metric + s_arena + s_evo + s_overfit + s_c3
+    return (head + s_title + s_task + s_metric + s_arena + s_evo + s_overfit + s_c2
             + s_skill + s_corpus + s_insights + s_next + "</main></body></html>")
 
 

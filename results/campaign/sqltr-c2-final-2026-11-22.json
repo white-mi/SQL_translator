@@ -1,0 +1,239 @@
+{
+  "campaign_id": "sqltr-c2",
+  "finished": "2026-11-22T11:32Z",
+  "release": "sqltr-c2-blind-1",
+  "conditions": "sqltr-metric-v2-runner-1-blind",
+  "world": "compositional families (ADR 0010) + blind feedback (ADR 0011): a failing example reports only the score and a bare marker",
+  "story": "started 2026-11-21 14:40 UTC; the researcher used all 30 proposals, stalled once at 27/30 (context exhaustion), was restarted, finished the limit; the operator finalized (public x5, finalize, private)",
+  "proposals": {
+    "used": 30,
+    "limit": 30
+  },
+  "winners": [
+    "correlated-unnest",
+    "json-varchar",
+    "distinct-agg"
+  ],
+  "scores": {
+    "train_best": 0.8,
+    "public": {
+      "correlated-unnest": 0.765,
+      "json-varchar": 0.74,
+      "distinct-agg": 0.74,
+      "transform-split": 0.735,
+      "format-datetime": 0.735
+    },
+    "private": {
+      "correlated-unnest": 0.74,
+      "json-varchar": 0.71,
+      "distinct-agg": 0.71,
+      "transform-split": 0.695,
+      "format-datetime": 0.695
+    },
+    "holdout_winners": {
+      "correlated-unnest": 0.917,
+      "json-varchar": 0.917,
+      "distinct-agg": 0.917
+    },
+    "baseline": {
+      "private": 0.065,
+      "train": 0.062,
+      "probe_fresh_750": 0.047
+    }
+  },
+  "highlights": {
+    "regression": "proposal 14 split-array dropped the curve 0.49 -> 0.32; a slot was spent on the fix - the visible price of blind feedback",
+    "flat_runs": "proposals 9-11 and 17-18 moved nothing - unverified hypotheses",
+    "second_wind": "calendar constructs 21-25 lifted 0.64 -> 0.762",
+    "transfer": "winners holdout 0.917 vs 0.750 of the c1 champion: the harder curriculum generalized better out of distribution"
+  },
+  "auc_over_30": 0.5185,
+  "researcher": {
+    "model": "claude-haiku-5-5",
+    "effort": "medium",
+    "calls": 526,
+    "spent_usd": 1.31
+  },
+  "curve": [
+    {
+      "proposal": 1,
+      "candidate": "baseline",
+      "score": 0.062,
+      "best_so_far": 0.062
+    },
+    {
+      "proposal": 2,
+      "candidate": "gp-strip",
+      "score": 0.168,
+      "best_so_far": 0.168
+    },
+    {
+      "proposal": 3,
+      "candidate": "trino-storage",
+      "score": 0.196,
+      "best_so_far": 0.196
+    },
+    {
+      "proposal": 4,
+      "candidate": "iceberg-prefix",
+      "score": 0.238,
+      "best_so_far": 0.238
+    },
+    {
+      "proposal": 5,
+      "candidate": "partition-range",
+      "score": 0.258,
+      "best_so_far": 0.258
+    },
+    {
+      "proposal": 6,
+      "candidate": "merge-update",
+      "score": 0.298,
+      "best_so_far": 0.298
+    },
+    {
+      "proposal": 7,
+      "candidate": "json-cast",
+      "score": 0.34,
+      "best_so_far": 0.34
+    },
+    {
+      "proposal": 8,
+      "candidate": "fn-map",
+      "score": 0.444,
+      "best_so_far": 0.444
+    },
+    {
+      "proposal": 9,
+      "candidate": "age-map",
+      "score": 0.452,
+      "best_so_far": 0.452
+    },
+    {
+      "proposal": 10,
+      "candidate": "split-fn",
+      "score": 0.452,
+      "best_so_far": 0.452
+    },
+    {
+      "proposal": 11,
+      "candidate": "dml-merge",
+      "score": 0.452,
+      "best_so_far": 0.452
+    },
+    {
+      "proposal": 12,
+      "candidate": "temp-drop",
+      "score": 0.484,
+      "best_so_far": 0.484
+    },
+    {
+      "proposal": 13,
+      "candidate": "lateral-unnest",
+      "score": 0.49,
+      "best_so_far": 0.49
+    },
+    {
+      "proposal": 14,
+      "candidate": "split-array",
+      "score": 0.32,
+      "best_so_far": 0.49
+    },
+    {
+      "proposal": 15,
+      "candidate": "split-array-fixed",
+      "score": 0.49,
+      "best_so_far": 0.49
+    },
+    {
+      "proposal": 16,
+      "candidate": "md5-utf8",
+      "score": 0.536,
+      "best_so_far": 0.536
+    },
+    {
+      "proposal": 17,
+      "candidate": "epoch-interval",
+      "score": 0.546,
+      "best_so_far": 0.546
+    },
+    {
+      "proposal": 18,
+      "candidate": "gs-alias",
+      "score": 0.546,
+      "best_so_far": 0.546
+    },
+    {
+      "proposal": 19,
+      "candidate": "array-sort",
+      "score": 0.57,
+      "best_so_far": 0.57
+    },
+    {
+      "proposal": 20,
+      "candidate": "numeric-scale",
+      "score": 0.592,
+      "best_so_far": 0.592
+    },
+    {
+      "proposal": 21,
+      "candidate": "dow-map",
+      "score": 0.64,
+      "best_so_far": 0.64
+    },
+    {
+      "proposal": 22,
+      "candidate": "partitioning-drop",
+      "score": 0.7,
+      "best_so_far": 0.7
+    },
+    {
+      "proposal": 23,
+      "candidate": "calendar-gs",
+      "score": 0.7,
+      "best_so_far": 0.7
+    },
+    {
+      "proposal": 24,
+      "candidate": "calendar-date",
+      "score": 0.746,
+      "best_so_far": 0.746
+    },
+    {
+      "proposal": 25,
+      "candidate": "format-datetime",
+      "score": 0.762,
+      "best_so_far": 0.762
+    },
+    {
+      "proposal": 26,
+      "candidate": "listagg-distinct",
+      "score": 0.762,
+      "best_so_far": 0.762
+    },
+    {
+      "proposal": 27,
+      "candidate": "transform-split",
+      "score": 0.768,
+      "best_so_far": 0.768
+    },
+    {
+      "proposal": 28,
+      "candidate": "json-varchar",
+      "score": 0.786,
+      "best_so_far": 0.786
+    },
+    {
+      "proposal": 29,
+      "candidate": "distinct-agg",
+      "score": 0.786,
+      "best_so_far": 0.786
+    },
+    {
+      "proposal": 30,
+      "candidate": "correlated-unnest",
+      "score": 0.8,
+      "best_so_far": 0.8
+    }
+  ]
+}

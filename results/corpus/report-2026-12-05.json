@@ -53,7 +53,7 @@
         ],
         "tables_match": true
       },
-      "c3_best": {
+      "c2_best": {
         "selects_done": 0,
         "selects_compared": 0,
         "selects_equal": 0,
@@ -149,7 +149,7 @@
         ],
         "tables_match": true
       },
-      "c3_best": {
+      "c2_best": {
         "selects_done": 2,
         "selects_compared": 1,
         "selects_equal": 1,
@@ -224,7 +224,7 @@
         ],
         "tables_match": true
       },
-      "c3_best": {
+      "c2_best": {
         "selects_done": 0,
         "selects_compared": 0,
         "selects_equal": 0,
@@ -300,7 +300,7 @@
         ],
         "tables_match": false
       },
-      "c3_best": {
+      "c2_best": {
         "selects_done": 1,
         "selects_compared": 1,
         "selects_equal": 1,
@@ -371,7 +371,7 @@
         ],
         "tables_match": true
       },
-      "c3_best": {
+      "c2_best": {
         "selects_done": 6,
         "selects_compared": 6,
         "selects_equal": 6,

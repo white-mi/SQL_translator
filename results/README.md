@@ -34,7 +34,7 @@ the analysis in [docs/evolution.md](../docs/evolution.md).
 | Campaign `sqltr-c1` (interim, Nov 20) | 15/50 proposals, train 0.064 → **0.706**, AUC/50 0.141 | [campaign/sqltr-c1-interim-2026-11-20.json](campaign/sqltr-c1-interim-2026-11-20.json) |
 | **Campaign `sqltr-c1` — final** | 30/50, train/public/private **1.000** (winner cand-30), AUC/50 0.413, $1.43 | [campaign/sqltr-c1-final-2026-11-20.json](campaign/sqltr-c1-final-2026-11-20.json) |
 | Compositional-world difficulty probe (operator, 750 families) | the c1 champion at 0.931 (gp2trino 1.0), baseline 0.047 | [campaign/v2-difficulty-probe-2026-11-21.json](campaign/v2-difficulty-probe-2026-11-21.json) |
-| **Campaign `sqltr-c3` (blind) — final** | 30/30, private **0.740** vs 0.065, holdout **0.917**, AUC/30 0.519, $1.25 | [campaign/sqltr-c3-final-2026-11-22.json](campaign/sqltr-c3-final-2026-11-22.json) |
+| **Campaign `sqltr-c2` (blind) — final** | 30/30, private **0.740** vs 0.065, holdout **0.917**, AUC/30 0.519, $1.25 | [campaign/sqltr-c2-final-2026-11-22.json](campaign/sqltr-c2-final-2026-11-22.json) |
 | Baseline on private (operator) | 0.060 — the split distributions are the same | same |
 | Winners on holdout (operator) | 0.750 for all three; 6 failures are untrained constructs, 0 semantic | same |
 
@@ -43,15 +43,13 @@ the analysis in [docs/evolution.md](../docs/evolution.md).
 A sub-agent on Claude Haiku 5.5 inside the researcher container, 3 candidates, train only.
 This is not the project's outcome: a separate journal, the candidates did not enter the
 campaign. Analysis and limits — in [docs/poc.md](../docs/poc.md), data — in
-[poc/poc-2026-11-08.json](poc/poc-2026-11-08.json). Note: `c1`–`c3` here are the probe's
-own candidate ids, unrelated to the campaign ids used elsewhere.
-
+[poc/poc-2026-11-08.json](poc/poc-2026-11-08.json). 
 | Candidate | Full train (500) | gp2trino | trino2gp | Holdout (24) |
 |---|---|---|---|---|
 | baseline | 0.064 | 3/250 | 29/250 | 1/24 |
-| c1 | 0.288 | 59/250 | 85/250 | 12/24 |
-| c2 | 0.352 | 91/250 | 85/250 | 12/24 |
-| c3 | **0.402** | 116/250 | 85/250 | **13/24** |
+| probe-1 | 0.288 | 59/250 | 85/250 | 12/24 |
+| probe-2 | 0.352 | 91/250 | 85/250 | 12/24 |
+| probe-3 | **0.402** | 116/250 | 85/250 | **13/24** |
 
 The agent's work took 12 minutes and 28 model calls, about $0.044 at API prices, or
 $0.015 per candidate — computed from the sub-agent's journal, not a bill.
